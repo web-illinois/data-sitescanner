@@ -1,0 +1,56 @@
+@page "/"
+
+<PageTitle>Site Scanner | Illinois</PageTitle>
+<ilw-content width="page">
+    <h1>Site Scanner</h1>
+    <p>This tool was created in 2026 to help teams better understand the technologies behind websites. Originally developed for website testing and evaluation, its primary purpose was to identify website hosting providers, content management systems (CMS), and other technologies and components used to build and maintain websites.</p>
+
+    <p>Since then, the tool has evolved into a broader website management resource, supporting website archiving, accessibility compliance efforts, link validation, and other website analysis activities.</p>
+
+    <h3>Tracking Issues</h3>
+    <p>This was transferred to the WIGG group and is hosted on our <a href="https://github.com/web-illinois/data-sitescanner">Web Illinois Github Repository</a>. Issues can be created at <a href="https://github.com/orgs/web-illinois/projects/21">the Site Scanner project</a>.</p>
+
+    <h3>Tools</h3>
+
+    <ul>
+        <li><a href="/website-information"><strong>Website Information:</strong></a> Identifies the hosting provider, content management system, and other technologies used by a website.</li>
+        <li><a href="/link-checker"><strong>Link Checker:</strong></a> Enter a web page address to extract every link on the page, spider the site, check the status of each link, and export the results. Can be used to audit a web site to check for broken links and other potential navigation issues.</li>
+        <li><a href="/archive"><strong>Site Archive:</strong></a> Crawls a website and packages its pages and files into an offline ZIP archive for preservation and recordkeeping. Can be used to create a backup of a website or preserve its content for future reference, with or without an archive message.</li>
+        <li><a href="/search"><strong>Search:</strong></a> Searches the raw HTML of a website's pages for specific text or code, showing where each match is found. Can be used to quickly locate specific information or tag use within a website's content.</li>
+        <li><a href="/sitemap"><strong>Sitemap:</strong></a> Crawls a website and generates an XML sitemap listing its pages. Generates a sitemap.</li>
+    </ul>
+
+    <h3>What We Do</h3>
+
+    <p>Our goal is to make it easier for teams to evaluate, maintain, and manage websites throughout their lifecycle.</p>
+
+    <p>Key capabilities include:</p>
+
+    <ul>
+        <li><strong>Technology Identification:</strong> Identify website hosting environments, content management systems, and other technologies used by a website.</li>
+        <li><strong>Website Archiving:</strong> Preserve historical website content for reference, research, and recordkeeping.</li>
+        <li><strong>Accessibility Support:</strong> Help organizations manage outdated website content through archiving practices that support accessibility compliance efforts.</li>
+        <li><strong>Link Validation:</strong> Identify broken links and other potential navigation issues to help maintain website quality.</li>
+    </ul>
+
+    <h3>Looking Ahead</h3>
+
+    <p>What began as a simple website technology identification tool has grown into a resource for website testing, maintenance, accessibility planning, and content preservation.</p>
+
+    <p>As website technologies and accessibility requirements continue to evolve, our goal is to provide practical tools that help teams make informed decisions about the websites they manage.</p>
+
+    <h2>Illini Alert API</h2>
+    <p>The Illini Alert API is an API that queries <a href="https://www.police.illinois.edu/em/response/illini-alerts/">the Illini-Alerts</a> and stores the data for multiple hits, along with transforming the data into an easy-to-read JSON format. If there isn't an alert, it will return an empty string.</p>
+    <h3>URL information:</h3>
+    <ul>
+        <li>Production Emergency Alert: <a href="https://sitescanner.wigg.illinois.edu/Api/emergency">https://sitescanner.wigg.illinois.edu/Api/emergency</a></li>
+        <li>Example of a Emergency Alert: <a href="https://sitescanner.wigg.illinois.edu/Api/emergency/example">https://sitescanner.wigg.illinois.edu/Api/emergency/example</a></li>
+    </ul>
+
+    <h2>Website Information API</h2>
+    <p>The Website Information page can be accessed via an API.</p>
+    <h3>URL information:</h3>
+    <p><code>https://sitescanner.wigg.illinois.edu/api/scanner?url={url}</code></p>
+    <p>Example: <a href="https://sitescanner.wigg.illinois.edu/api/scanner?url=https://education.illinois.edu">https://sitescanner.wigg.illinois.edu/api/scanner?url=https://education.illinois.edu</a></p>
+
+</ilw-content>

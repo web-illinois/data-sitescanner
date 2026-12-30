@@ -1,6 +1,6 @@
-# data-sitescanner
+# WebsiteArchive
 
-A small ASP.NET Core web app that contains two sets of tools. This is going to be part of the WIGG data component suite. 
+A small ASP.NET Blazor app. This is going to be part of the WIGG data component suite. 
 
 ## Illinois Site Scanner
 
@@ -30,6 +30,7 @@ A help guide for each Hosting information (cPanel, PIE, etc.) that provides info
 If we use this, we still need a way to get Net IDs of the owner of the site. Recommend using data-* tags on the head or body, specifically:
 * data-owner: NetID, email address, or contact information of the owner. 
 * data-host: Name of the host -- this will override IP address lookup.
+* data-webtheme: Webtheme version of the CMS. 
 * data-js: A boolean flag to indicate that the site should load JavaScript to get a full scan. Default is false (do not load JavaScript). This is in preparation for future expansions. 
 
 Example:
