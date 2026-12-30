@@ -54,6 +54,8 @@ namespace IllinoisSiteScannerWeb.Data {
                 }
                 if (!string.IsNullOrWhiteSpace(webtheme)) {
                     returnValue.WebTheme = webtheme;
+                } else {
+                    returnValue.WebTheme = "N/A";
                 }
                 returnValue.HeaderInformation = HeaderInformation.Check(doc);
                 returnValue.PrimarySiteInformation = PrimarySiteInformation.CheckSite(html);

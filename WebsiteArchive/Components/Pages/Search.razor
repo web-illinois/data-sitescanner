@@ -6,7 +6,7 @@
 <h1>Search HTML</h1>
 
 <EditForm Model="this" OnValidSubmit="SearchAsync" FormName="HtmlSearchForm">
-    <div class="mb-3">
+    <div>
         <label for="searchMode" class="form-label">Mode</label>
             <select id="searchMode" class="ilw-input-long" value="@_mode" @onchange="HandleModeChanged" disabled="@_isLoading">
             <option value="SingleUrl">Single URL</option>
@@ -16,18 +16,18 @@
     </div>
 
     @if (_mode == SearchMode.FileUpload) {
-        <div class="mb-3">
+        <div>
             <label for="searchFile" class="form-label">URL file (.txt, one URL per line)</label>
                 <InputFile id="searchFile" class="ilw-input-long" OnChange="HandleFileSelected" accept=".txt" disabled="@_isLoading" />
         </div>
     } else {
-        <div class="mb-3">
+        <div>
             <label for="searchUrl" class="form-label">Page URL</label>
                 <InputText id="searchUrl" class="ilw-input-long" @bind-Value="_singleUrl" disabled="@_isLoading" />
         </div>
     }
 
-    <div class="mb-3">
+    <div>
         <label for="searchText" class="form-label">Text to search for</label>
             <InputText id="searchText" class="ilw-input-long" @bind-Value="_searchText" disabled="@_isLoading" />
     </div>
@@ -65,7 +65,7 @@
         } else {
             <ol>
                 @foreach (var result in _matches) {
-                    <li class="mb-3">
+                    <li>
                         <a href="@result.PageUrl" target="_blank" rel="noopener noreferrer">@result.PageUrl</a>
                         <pre style="white-space: pre-wrap; overflow-wrap: anywhere;">@result.Before<mark>@result.Match</mark>@result.After</pre>
                     </li>
