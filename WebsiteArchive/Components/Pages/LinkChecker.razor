@@ -44,7 +44,7 @@
     </fieldset>
 
     <EditForm Model="this" OnValidSubmit="ExtractLinksAsync" FormName="LinkExtractorForm">
-        <div class="mb-3">
+        <div>
             <label for="modeSelect" class="form-label">Mode</label>
                 <select id="modeSelect" class="form-select ilw-input-long" value="@_mode" @onchange="HandleModeChanged" disabled="@_isLoading">
                 <option value="SingleUrl">Single URL</option>
@@ -56,12 +56,12 @@
         <div class="alert alert-secondary" role="note">@ModeDescription</div>
 
         @if (_mode == ExtractionMode.FileUpload) {
-            <div class="mb-3">
+            <div>
                 <label for="urlFileInput" class="form-label">URL file (.txt, one URL per line)</label>
                     <InputFile id="urlFileInput" class="form-control ilw-input-long" OnChange="HandleFileSelected" accept=".txt" />
             </div>
         } else {
-            <div class="mb-3">
+            <div>
                 <label for="singleUrlInput" class="form-label">Page URL</label>
                 <InputText id="singleUrlInput" class="form-control ilw-input-long" @bind-Value="_singleUrl" />
             </div>

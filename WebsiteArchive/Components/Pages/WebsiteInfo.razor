@@ -8,7 +8,7 @@
     <p>Enter a website URL to view its hosting, CMS, toolkit, ownership and page information.</p>
 
     <EditForm Model="this" OnValidSubmit="LoadInformationAsync" FormName="WebsiteInformationForm">
-        <div class="mb-3">
+        <div>
             <label for="websiteInformationUrl" class="form-label">Website URL</label>
             <InputText id="websiteInformationUrl" class="ilw-input-long" @bind-Value="_url" disabled="@_isLoading" />
         </div>
@@ -29,26 +29,25 @@
         } else {
             <section class="mt-4" aria-label="Website scan results">
                 <h2>Website</h2>
-                <dl class="row">
-                    <dt class="col-sm-4">Requested URL</dt><dd class="col-sm-8">@information.Url</dd>
-                    <dt class="col-sm-4">Resolved URL</dt><dd class="col-sm-8">@information.AbsoluteUri</dd>
-                    <dt class="col-sm-4">Host</dt><dd class="col-sm-8">@information.Host</dd>
-                    <dt class="col-sm-4">IP address</dt><dd class="col-sm-8">@information.IpAddress</dd>
-                    <dt class="col-sm-4">Owner</dt><dd class="col-sm-8">@information.Owner</dd>
-                    <dt class="col-sm-4">Hosting</dt><dd class="col-sm-8">@information.HostingInformation</dd>
+                <ul>
+                    <li><strong>Requested URL:</strong> @information.Url</li>
+                    <li><strong>Resolved URL:</strong> @information.AbsoluteUri</li>
+                    <li><strong>Host:</strong> @information.Host</li>
+                    <li><strong>IP address:</strong> @information.IpAddress</li>
+                    <li><strong>Owner:</strong> @information.Owner</li>
+                    <li><strong>Hosting:</strong> @information.HostingInformation</li>
                     @if (!string.IsNullOrWhiteSpace(information.HostingInformationHelpLink)) {
-                        <dt class="col-sm-4">Hosting information</dt>
-                        <dd class="col-sm-8"><a href="@information.HostingInformationHelpLink" target="_blank" rel="noopener noreferrer">@information.HostingInformationHelpLink</a></dd>
+                        <li><strong>Hosting information:</strong> <a href="@information.HostingInformationHelpLink" target="_blank" rel="noopener noreferrer">@information.HostingInformationHelpLink</a></li>
                     }
-                    <dt class="col-sm-4">CMS</dt><dd class="col-sm-8">@information.CmsInformation</dd>
-                    <dt class="col-sm-4">Server</dt><dd class="col-sm-8">@information.ServerInformation</dd>
-                    <dt class="col-sm-4">Web theme</dt><dd class="col-sm-8">@information.WebTheme</dd>
-                    <dt class="col-sm-4">Primary unit</dt><dd class="col-sm-8">@information.PrimarySiteInformation</dd>
-                    <dt class="col-sm-4">Site name</dt><dd class="col-sm-8">@information.ParentSiteInformation</dd>
-                    <dt class="col-sm-4">H1 headings</dt><dd class="col-sm-8">@information.HeaderInformation</dd>
-                    <dt class="col-sm-4">Illinois Toolkit v2</dt><dd class="col-sm-8">@information.OldToolkit</dd>
-                    <dt class="col-sm-4">Illinois Toolkit v3</dt><dd class="col-sm-8">@information.NewToolkit</dd>
-                </dl>
+                    <li><strong>CMS:</strong> @information.CmsInformation</li>
+                    <li><strong>Server:</strong> @information.ServerInformation</li>
+                    <li><strong>Web theme:</strong> @information.WebTheme</li>
+                    <li><strong>Primary unit:</strong> @information.PrimarySiteInformation</li>
+                    <li><strong>Site name:</strong> @information.ParentSiteInformation</li>
+                    <li><strong>H1 headings:</strong> @information.HeaderInformation</li>
+                    <li><strong>Illinois Toolkit v2:</strong> @information.OldToolkit</li>
+                    <li><strong>Illinois Toolkit v3:</strong> @information.NewToolkit</li>
+                </ul>
 
                 <h2>Toolkit v2 components</h2>
                 <ul>
