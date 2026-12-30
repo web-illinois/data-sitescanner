@@ -1,0 +1,112 @@
+@page "/archive"
+@rendermode InteractiveServer
+
+<PageTitle>Website archive</PageTitle>
+<ilw-content width="page">
+<h1>Website archive</h1>
+
+<EditForm Model="this" OnValidSubmit="CreateArchiveAsync" FormName="WebsiteArchiveForm">
+    <div>
+        <label for="archiveMode" class="form-label">Mode</label>
+        <select id="archiveMode" class="ilw-input-long" value="@_mode" @onchange="HandleModeChanged" disabled="@_isLoading">
+            <option value="SingleUrl">Single URL</option>
+            <option value="SingleUrlWithSpidering">Single URL with Spidering</option>
+            <option value="FileUpload">File Upload (no spidering)</option>
+        </select>
+    </div>
+
+    <div class="alert alert-secondary" role="note">@ModeDescription</div>
+
+    @if (_mode == ArchiveMode.FileUpload) {
+        <div>
+            <label for="archiveUrlFile" class="form-label">URL file (.txt, one URL per line)</label>
+                <InputFile id="archiveUrlFile" class="ilw-input-long" OnChange="HandleFileSelected" accept=".txt" disabled="@_isLoading" />
+        </div>
+    } else {
+        <div>
+            <label for="archiveUrl" class="form-label">Page URL</label>
+            <InputText id="archiveUrl" class="ilw-input-long" @bind-Value="_singleUrl" disabled="@_isLoading" />
+        </div>
+    }
+
+    <button type="submit" class="btn ilw-button" disabled="@(!CanSubmit)">@(_isLoading ? "Creating archive..." : "Create archive")</button>
+        <ilw-spacer></ilw-spacer>
+        <ilw-accordion>
+            <ilw-accordion-panel>
+                <h2 slot="summary">Advanced Options</h2>
+                <div class="ilw-input-entry">
+                    <label for="displayArchiveMessage">Display Archive Message </label>
+                    <div class="ilw-toggle-slider">
+                        <InputCheckbox id="displayArchiveMessage" class="ilw-input" @bind-Value="_displayArchiveMessage" disabled="@_isLoading" role="switch" /><span>
+                            <span class="ilw-container"></span>
+                            <span aria-hidden="true" class="ilw-text-on">On</span>
+                            <span aria-hidden="true" class="ilw-text-off">Off</span>
+                        </span>
+                    </div>
+                <p>Set this to add an archive message at the top of each HTML page.</p>
+            </div>
+                <div class="ilw-input-entry">
+                    <label for="setNoCrawl">Set No Crawl </label>
+                    <div class="ilw-toggle-slider">
+                        <InputCheckbox id="setNoCrawl" class="ilw-input" @bind-Value="_setNoCrawl" disabled="@_isLoading" role="switch" /><span>
+                            <span class="ilw-container"></span>
+                            <span aria-hidden="true" class="ilw-text-on">On</span>
+                            <span aria-hidden="true" class="ilw-text-off">Off</span>
+                        </span>
+                    </div>
+                    <p>Set this if you want Google and other site search indexes to not crawl the archived pages.</p>
+                </div>
+                <div class="ilw-input-entry">
+                    <label for="archiveMessage" class="form-label">Archive Message</label>
+                    <InputText id="archiveMessage" class="ilw-input-long" @bind-Value="_archiveMessage" disabled="@_isLoading" />
+                    <p>This message will be displayed when the archive is created. Leave blank for a default message. This accepts HTML.</p>
+                </div>
+            </ilw-accordion-panel>
+        </ilw-accordion>
+
+</EditForm>
+
+<p class="form-text mt-3">All source URLs must use the same host. Pages are saved at their URL paths; a root index.html is included only when the root page is archived. Resources are copied beside each page. Static HTML and CSS references are rewritten for offline use; dynamically loaded resources may still need a network connection. Limits: 1,000 URLs and resource copies, 20 MB per resource, 100 MB downloaded and copied.</p>
+
+@if (!string.IsNullOrWhiteSpace(_errorMessage)) {
+    <div class="alert alert-danger mt-3" role="alert">@_errorMessage</div>
+}
+
+@if (_isLoading) {
+    <div class="alert alert-info mt-3" role="status">
+        <div><strong>Processed:</strong> @_completed</div>
+        <div><strong>Queued:</strong> @_queued</div>
+        @if (!string.IsNullOrWhiteSpace(_currentUrl)) {
+            <div><strong>Current URL:</strong> @_currentUrl</div>
+        }
+    </div>
+}
+
+@if (_failures.Count > 0) {
+    <div class="alert alert-warning mt-3" role="alert">
+        <strong>Could not archive:</strong>
+        <ul class="mb-0 mt-2">
+            @foreach (var failure in _failures) {
+                <li>@failure</li>
+            }
+        </ul>
+    </div>
+}
+
+@if (_archive is not null) {
+    <div>
+        <p>Archived files: @_fileCount</p>
+        <button type="button" class="btn ilw-button" @onclick="DownloadArchiveAsync" disabled="@_isLoading">Download archive (ZIP)</button>
+    </div>
+    <h2>What next?</h2>
+    <p>Unzip this file and click on the <em>index.html</em> file to view the archived pages. Verify that the pages look correct and that all resources have been copied.</p>
+    <p>
+        To make this public, you have three options:
+    </p>
+    <ol>
+        <li>Create a ticket with Technology Services to request the website archive be made public. Include the zip file in the ticket. They will create the archive on a public website.</li>
+        <li>Create a <a href="https://web.illinois.edu">cPanel account</a>. Unzip the archive and upload the archive at the <em>public_html</em> directory.</li>
+        <li>Contact your local IT support for assistance to upload the archive to a public website or cloud service.</li>
+    </ol>
+}
+</ilw-content>

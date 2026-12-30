@@ -1,0 +1,64 @@
+@page "/website-information"
+@rendermode InteractiveServer
+
+<PageTitle>Website Information | Illinois</PageTitle>
+
+<ilw-content width="page">
+    <h1>Website Information</h1>
+    <p>Enter a website URL to view its hosting, CMS, toolkit, ownership and page information.</p>
+
+    <EditForm Model="this" OnValidSubmit="LoadInformationAsync" FormName="WebsiteInformationForm">
+        <div class="mb-3">
+            <label for="websiteInformationUrl" class="form-label">Website URL</label>
+            <InputText id="websiteInformationUrl" class="ilw-input-long" @bind-Value="_url" disabled="@_isLoading" />
+        </div>
+        <button type="submit" class="ilw-button" disabled="@(!CanSubmit)">@(_isLoading ? "Loading..." : "Get website information")</button>
+    </EditForm>
+
+    @if (!string.IsNullOrWhiteSpace(_errorMessage)) {
+        <div class="alert alert-danger mt-3" role="alert">@_errorMessage</div>
+    }
+
+    @if (_isLoading) {
+        <div class="alert alert-info mt-3" role="status">Loading website information...</div>
+    }
+
+    @if (_information is { } information) {
+        @if (!information.IsSuccessful) {
+            <div class="alert alert-warning mt-3" role="alert">@information.ErrorMessage</div>
+        } else {
+            <section class="mt-4" aria-label="Website scan results">
+                <h2>Website</h2>
+                <dl class="row">
+                    <dt class="col-sm-4">Requested URL</dt><dd class="col-sm-8">@information.Url</dd>
+                    <dt class="col-sm-4">Resolved URL</dt><dd class="col-sm-8">@information.AbsoluteUri</dd>
+                    <dt class="col-sm-4">Host</dt><dd class="col-sm-8">@information.Host</dd>
+                    <dt class="col-sm-4">IP address</dt><dd class="col-sm-8">@information.IpAddress</dd>
+                    <dt class="col-sm-4">Owner</dt><dd class="col-sm-8">@information.Owner</dd>
+                    <dt class="col-sm-4">Hosting</dt><dd class="col-sm-8">@information.HostingInformation</dd>
+                    @if (!string.IsNullOrWhiteSpace(information.HostingInformationHelpLink)) {
+                        <dt class="col-sm-4">Hosting information</dt>
+                        <dd class="col-sm-8"><a href="@information.HostingInformationHelpLink" target="_blank" rel="noopener noreferrer">@information.HostingInformationHelpLink</a></dd>
+                    }
+                    <dt class="col-sm-4">CMS</dt><dd class="col-sm-8">@information.CmsInformation</dd>
+                    <dt class="col-sm-4">Server</dt><dd class="col-sm-8">@information.ServerInformation</dd>
+                    <dt class="col-sm-4">Web theme</dt><dd class="col-sm-8">@information.WebTheme</dd>
+                    <dt class="col-sm-4">Primary unit</dt><dd class="col-sm-8">@information.PrimarySiteInformation</dd>
+                    <dt class="col-sm-4">Site name</dt><dd class="col-sm-8">@information.ParentSiteInformation</dd>
+                    <dt class="col-sm-4">H1 headings</dt><dd class="col-sm-8">@information.HeaderInformation</dd>
+                    <dt class="col-sm-4">Illinois Toolkit v2</dt><dd class="col-sm-8">@information.OldToolkit</dd>
+                    <dt class="col-sm-4">Illinois Toolkit v3</dt><dd class="col-sm-8">@information.NewToolkit</dd>
+                </dl>
+
+                <h2>Toolkit v2 components</h2>
+                <ul>
+                    @foreach (var component in information.V2Components) { <li><code>@component</code></li> }
+                </ul>
+                <h2>Toolkit v3 components</h2>
+                <ul>
+                    @foreach (var component in information.V3Components) { <li><code>@component</code></li> }
+                </ul>
+            </section>
+        }
+    }
+</ilw-content>

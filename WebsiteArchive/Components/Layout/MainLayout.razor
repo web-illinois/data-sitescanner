@@ -1,0 +1,40 @@
+﻿@inherits LayoutComponentBase
+<div id="blazor-error-ui" data-nosnippet>
+    An unhandled error has occurred.
+    <a href="." class="reload">Reload</a>
+    <span class="dismiss">🗙</span>
+</div>
+
+<ilw-page>
+    <ilw-header slot="header">
+        <a slot="primary-unit" href="https://wigg.illinois.edu/">Web Implementation Guidelines Group</a>
+        <a slot="site-name" href="/">Site Scanner 2.0</a>
+        <ilw-header-menu slot="navigation">
+            <ul>
+                <li><a href="/website-information">Website Information</a></li>
+                <li><a href="/link-checker">Link Checker</a></li>
+                <li><a href="/archive">Site Archive</a></li>
+                <li><a href="/search">Search</a></li>
+                <li><a href="/sitemap">Sitemap</a></li>
+            </ul>
+        </ilw-header-menu>
+    </ilw-header>
+
+    <main id="app-main">
+        @Body
+        <ilw-spacer></ilw-spacer>
+    </main>
+
+    <aside>
+    <div id="blazor-error-ui">
+        An unhandled error has occurred.
+        <a href="" class="reload">Reload</a>
+        <a class="dismiss">🗙</a>
+    </div>
+    </aside>
+
+    <ilw-footer slot="footer">
+        <a slot="primary-unit" href="https://wigg.illinois.edu/">Web Implementation Guidelines Group</a>
+        <a slot="site-name" href="/">Site Scanner 2.0</a>
+    </ilw-footer>
+</ilw-page>
