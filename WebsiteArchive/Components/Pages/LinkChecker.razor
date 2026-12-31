@@ -1,0 +1,172 @@
+@page "/link-checker"
+@rendermode InteractiveServer
+
+<PageTitle>Site Scanner | Illinois</PageTitle>
+
+<ilw-content width="page">
+<h1>Link extractor</h1>
+
+    <fieldset class="mt-3">
+        <legend class="fs-5">Display links</legend>
+        <div class="form-check">
+            <input id="showInternalPages" class="form-check-input" type="checkbox" @bind="_showInternalPages" />
+            <label class="form-check-label" for="showInternalPages">List internal pages</label>
+        </div>
+        <div class="form-check">
+            <input id="showInternalPagesWithStatus" class="form-check-input" type="checkbox" @bind="_showInternalPagesWithStatus" />
+            <label class="form-check-label" for="showInternalPagesWithStatus">List internal pages with Status Code</label>
+        </div>
+        <div class="form-check">
+            <input id="showExternalPages" class="form-check-input" type="checkbox" @bind="_showExternalPages" />
+            <label class="form-check-label" for="showExternalPages">List external pages with Status Code</label>
+        </div>
+        <div class="form-check">
+            <input id="showDocuments" class="form-check-input" type="checkbox" @bind="_showDocuments" />
+            <label class="form-check-label" for="showDocuments">List documents</label>
+        </div>
+        <div class="form-check">
+            <input id="showImages" class="form-check-input" type="checkbox" @bind="_showImages" />
+            <label class="form-check-label" for="showImages">List images</label>
+        </div>
+        <div class="form-check">
+            <input id="showStylesAndScripts" class="form-check-input" type="checkbox" @bind="_showStylesAndScripts" />
+            <label class="form-check-label" for="showStylesAndScripts">List styles and scripts</label>
+        </div>
+        <div class="form-check">
+            <input id="showEmailAndTelephoneLinks" class="form-check-input" type="checkbox" @bind="_showEmailAndTelephoneLinks" />
+            <label class="form-check-label" for="showEmailAndTelephoneLinks">List telephone and email links</label>
+        </div>
+        <div class="form-check">
+            <input id="showSpideredPages" class="form-check-input" type="checkbox" @bind="_showSpideredPages" />
+            <label class="form-check-label" for="showSpideredPages">Show only pages visited by the spider</label>
+        </div>
+        <div class="form-text">Status-code options apply when extraction starts. Selecting either option checks all extracted HTTP links. The spidered-pages option replaces the link results.</div>
+    </fieldset>
+
+    <EditForm Model="this" OnValidSubmit="ExtractLinksAsync" FormName="LinkExtractorForm">
+        <div>
+            <label for="modeSelect" class="form-label">Mode</label>
+                <select id="modeSelect" class="form-select ilw-input-long" value="@_mode" @onchange="HandleModeChanged" disabled="@_isLoading">
+                <option value="SingleUrl">Single URL</option>
+                <option value="SingleUrlWithSpidering">Single URL with Spidering</option>
+                <option value="FileUpload">File Upload (no spidering)</option>
+            </select>
+        </div>
+
+        <div class="alert alert-secondary" role="note">@ModeDescription</div>
+
+        @if (_mode == ExtractionMode.FileUpload) {
+            <div>
+                <label for="urlFileInput" class="form-label">URL file (.txt, one URL per line)</label>
+                    <InputFile id="urlFileInput" class="form-control ilw-input-long" OnChange="HandleFileSelected" accept=".txt" />
+            </div>
+        } else {
+            <div>
+                <label for="singleUrlInput" class="form-label">Page URL</label>
+                <InputText id="singleUrlInput" class="form-control ilw-input-long" @bind-Value="_singleUrl" />
+            </div>
+        }
+        <button type="submit" class="ilw-button" disabled="@(!CanSubmit)">@(_isLoading ? "Loading..." : "Extract links")</button>
+    </EditForm>
+
+
+@if (!string.IsNullOrWhiteSpace(_errorMessage)) {
+    <div class="alert alert-danger mt-3" role="alert">@_errorMessage</div>
+}
+</ilw-content>
+
+@if (_isLoading) {
+    <ilw-content width="page">
+    <div class="alert alert-info mt-3" role="status">
+        <div><strong>Processing:</strong> @_processedCount / @_totalCount</div>
+        @if (!string.IsNullOrWhiteSpace(_currentUrl)) {
+            <div><strong>Current URL:</strong> @_currentUrl</div>
+        }
+        @if (_mode == ExtractionMode.SingleUrlWithSpidering && !string.IsNullOrWhiteSpace(_currentCrawlPage)) {
+            <div><strong>Crawling page:</strong> @_currentCrawlPage</div>
+            <div><strong>Links left:</strong> @_crawlRemainingCount</div>
+        }
+        @if (_activeCheckUrls.Count > 0) {
+            <div><strong>URLs being checked:</strong></div>
+            <ul class="mb-0">
+                @foreach (var url in _activeCheckUrls.OrderBy(url => url, StringComparer.Ordinal)) {
+                    <li>@url</li>
+                }
+            </ul>
+        }
+    </div>
+    </ilw-content>
+}
+
+@if (_failedUrls.Count > 0) {
+    <ilw-content width="page">
+    <div class="alert alert-warning mt-3" role="alert">
+        <strong>Skipped URLs:</strong>
+        <ul class="mb-0 mt-2">
+            @foreach (var failedUrl in _failedUrls) {
+                <li>@failedUrl</li>
+            }
+        </ul>
+    </div>
+    </ilw-content>
+}
+
+@if (_results.Count > 0) {
+    <ilw-content padding="30px;">
+
+    <div class="mt-3">
+        <button type="button" class="ilw-button" @onclick="DownloadLinksAsync" disabled="@_isLoading">Download all links (TSV)</button>
+        @foreach (var result in _results) {
+            <h2 class="mt-4">@result.SourceUrl</h2>
+            @if (_showSpideredPages) {
+                @if (result.SpideredPages is null) {
+                    <p>No spidering was performed for this result.</p>
+                } else if (result.SpideredPages.Count == 0) {
+                    <p>No pages were successfully visited.</p>
+                } else {
+                    <p>Pages visited: @result.SpideredPages.Count</p>
+                    <ul>
+                        @foreach (var visitedUrl in result.SpideredPages) {
+                            <li><a href="@visitedUrl" target="_blank" rel="noopener noreferrer">@visitedUrl</a></li>
+                        }
+                    </ul>
+                }
+            } else {
+                var visibleLinks = result.Links.Where(ShouldDisplayLink).ToList();
+                <p>Links shown: @visibleLinks.Count / @result.Links.Count</p>
+                <table class="table table-striped">
+                    <thead>
+                        <tr>
+                            <th>Type</th>
+                            <th>Location</th>
+                            <th>Internal</th>
+                            <th>Url</th>
+                            <th>HTTP status</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var link in visibleLinks) {
+                            <tr>
+                                <td>@link.Type</td>
+                                <td>@link.Location</td>
+                                <td>@(link.IsInternal ? "Yes" : "No")</td>
+                                <td>
+                                    <a href="@link.Url" target="_blank" rel="noopener noreferrer">@link.Url</a>
+                                </td>
+                                <td>
+                                @if (ShouldDisplayStatus(link)) {
+                                    @(link.HttpStatusCode is { } status ? $"{(int)status} {status}" : string.IsNullOrEmpty(link.CheckMessage) ? "Not checked" : link.CheckMessage)
+                                } else {
+                                    <span>—</span>
+                                }
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            }
+        }
+    </div>
+    </ilw-content>
+}
+

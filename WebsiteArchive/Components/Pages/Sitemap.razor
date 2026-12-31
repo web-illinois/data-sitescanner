@@ -1,0 +1,37 @@
+@page "/sitemap"
+@rendermode InteractiveServer
+
+<PageTitle>Generate Sitemap | Illinois</PageTitle>
+
+<ilw-content width="page">
+    <h1>Generate Sitemap</h1>
+    <p>Enter a starting page. The spider will follow internal pages and create a sitemap.xml containing internal page links.</p>
+
+    <EditForm Model="this" OnValidSubmit="GenerateSitemapAsync" FormName="SitemapForm">
+        <div>
+            <label for="sitemapStartUrl" class="form-label">Starting URL</label>
+            <InputText id="sitemapStartUrl" class="ilw-input-long" @bind-Value="_startUrl" disabled="@_isLoading" />
+        </div>
+        <button type="submit" class="ilw-button" disabled="@(!CanSubmit)">@(_isLoading ? "Spidering..." : "Generate sitemap")</button>
+    </EditForm>
+
+    @if (!string.IsNullOrWhiteSpace(_errorMessage)) {
+        <div class="alert alert-danger mt-3" role="alert">@_errorMessage</div>
+    }
+
+    @if (_isLoading) {
+        <div class="alert alert-info mt-3" role="status">
+            <div><strong>Pages queued:</strong> @_queueCount</div>
+            @if (!string.IsNullOrWhiteSpace(_currentPage)) {
+                <div><strong>Current page:</strong> @_currentPage</div>
+            }
+        </div>
+    }
+
+    @if (_sitemap is not null) {
+        <div class="mt-3">
+            <p>Internal pages in sitemap: @_links.Count(link => link.IsInternal && link.Type == WebsiteArchive.Data.Models.LinkTypeEnum.Page)</p>
+            <button type="button" class="ilw-button" @onclick="DownloadSitemapAsync">Download sitemap.xml</button>
+        </div>
+    }
+</ilw-content>

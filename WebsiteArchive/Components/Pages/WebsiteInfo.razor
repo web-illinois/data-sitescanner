@@ -1,0 +1,63 @@
+@page "/website-information"
+@rendermode InteractiveServer
+
+<PageTitle>Website Information | Illinois</PageTitle>
+
+<ilw-content width="page">
+    <h1>Website Information</h1>
+    <p>Enter a website URL to view its hosting, CMS, toolkit, ownership and page information.</p>
+
+    <EditForm Model="this" OnValidSubmit="LoadInformationAsync" FormName="WebsiteInformationForm">
+        <div>
+            <label for="websiteInformationUrl" class="form-label">Website URL</label>
+            <InputText id="websiteInformationUrl" class="ilw-input-long" @bind-Value="_url" disabled="@_isLoading" />
+        </div>
+        <button type="submit" class="ilw-button" disabled="@(!CanSubmit)">@(_isLoading ? "Loading..." : "Get website information")</button>
+    </EditForm>
+
+    @if (!string.IsNullOrWhiteSpace(_errorMessage)) {
+        <div class="alert alert-danger mt-3" role="alert">@_errorMessage</div>
+    }
+
+    @if (_isLoading) {
+        <div class="alert alert-info mt-3" role="status">Loading website information...</div>
+    }
+
+    @if (_information is { } information) {
+        @if (!information.IsSuccessful) {
+            <div class="alert alert-warning mt-3" role="alert">@information.ErrorMessage</div>
+        } else {
+            <section class="mt-4" aria-label="Website scan results">
+                <h2>Website</h2>
+                <ul>
+                    <li><strong>Requested URL:</strong> @information.Url</li>
+                    <li><strong>Resolved URL:</strong> @information.AbsoluteUri</li>
+                    <li><strong>Host:</strong> @information.Host</li>
+                    <li><strong>IP address:</strong> @information.IpAddress</li>
+                    <li><strong>Owner:</strong> @information.Owner</li>
+                    <li><strong>Hosting:</strong> @information.HostingInformation</li>
+                    @if (!string.IsNullOrWhiteSpace(information.HostingInformationHelpLink)) {
+                        <li><strong>Hosting information:</strong> <a href="@information.HostingInformationHelpLink" target="_blank" rel="noopener noreferrer">@information.HostingInformationHelpLink</a></li>
+                    }
+                    <li><strong>CMS:</strong> @information.CmsInformation</li>
+                    <li><strong>Server:</strong> @information.ServerInformation</li>
+                    <li><strong>Web theme:</strong> @information.WebTheme</li>
+                    <li><strong>Primary unit:</strong> @information.PrimarySiteInformation</li>
+                    <li><strong>Site name:</strong> @information.ParentSiteInformation</li>
+                    <li><strong>H1 headings:</strong> @information.HeaderInformation</li>
+                    <li><strong>Illinois Toolkit v2:</strong> @information.OldToolkit</li>
+                    <li><strong>Illinois Toolkit v3:</strong> @information.NewToolkit</li>
+                </ul>
+
+                <h2>Toolkit v2 components</h2>
+                <ul>
+                    @foreach (var component in information.V2Components) { <li><code>@component</code></li> }
+                </ul>
+                <h2>Toolkit v3 components</h2>
+                <ul>
+                    @foreach (var component in information.V3Components) { <li><code>@component</code></li> }
+                </ul>
+            </section>
+        }
+    }
+</ilw-content>
